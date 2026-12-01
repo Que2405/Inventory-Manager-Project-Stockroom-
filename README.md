@@ -1,75 +1,83 @@
-Stockroom – Inventory Management System
+# 📦 Stockroom – Inventory Management System
 
-Overview
+A web-based inventory management application designed to help businesses efficiently manage products, monitor stock levels, and track inventory activity.
 
-Stockroom is a web-based inventory management application designed to help businesses organize products, monitor inventory levels, and track stock movements.
+---
 
-The application provides a centralized dashboard for managing inventory and monitoring product availability.
+## 📋 Project Overview
 
-Technology Stack
+**Stockroom** provides a centralized platform for managing inventory operations. Users can organize products, monitor availability, track stock movements, and identify low-stock items through an intuitive dashboard.
 
-Frontend
+The goal is to simplify inventory management while providing an organized and reliable system for tracking business inventory.
 
-HTML5
+## 🛠️ Technology Stack
 
-CSS3
+| Category | Technologies |
+|---|---|
+| **Frontend** | HTML5, CSS3, JavaScript |
+| **Backend** | C#, ASP.NET Core Web API |
+| **ORM** | Entity Framework Core |
+| **Database** | Microsoft SQL Server 2025 Express |
+| **Database Management** | SQL Server Management Studio (SSMS) |
+| **Development Tools** | Visual Studio, Git, GitHub |
 
-JavaScript
+## ✨ Features
 
-Backend
+The application is designed to support the following features:
 
-C#
+- 📊 **Inventory Dashboard** – View inventory statistics and important information.
+- 📦 **Product Management** – Create, view, update, and delete products.
+- 🗂️ **Product Categories** – Organize inventory into categories.
+- 📥 **Stock-In Tracking** – Record incoming inventory.
+- 📤 **Stock-Out Tracking** – Track outgoing inventory.
+- ⚠️ **Low-Stock Alerts** – Identify products that fall below minimum stock levels.
+- 🔎 **Search & Filtering** – Quickly locate products and filter inventory records.
+- 📜 **Inventory Activity History** – Review previous inventory transactions.
+- 📄 **CSV Export** – Export inventory records for reporting and recordkeeping.
 
-ASP.NET Core Web API
+## 📁 Project Structure
 
-Entity Framework Core
+The repository is organized into the following directories:
 
-Database
+```text
+Stockroom/
+│
+├── Front/                  # Frontend application
+│
+├── Backend/                # ASP.NET Core backend and API
+│
+├── Database/               # SQL scripts and database documentation
+│
+├── Documentation/          # Project requirements and documentation
+│
+└── README.md               # Project overview and setup information
+```
 
-Microsoft SQL Server 2025 Express
+## ⚙️ Development Status
 
-SQL Server Management Studio (SSMS)
+**Current Phase:** Initial Frontend and Backend Setup
 
-Development Tools
+The initial frontend interface and ASP.NET Core backend are being prepared for integration.
 
-Visual Studio
+Planned development milestones include:
 
-Git and GitHub
+- [x] Initial frontend interface
+- [x] SQL Server database setup
+- [x] Initial ASP.NET Core project setup
+- [ ] Frontend and backend integration
+- [ ] Entity Framework Core configuration
+- [ ] Product management API endpoints
+- [ ] Inventory transaction functionality
+- [ ] Dashboard data integration
+- [ ] Testing and debugging
 
-Features
+## 👥 Team & Course Information
 
-Inventory dashboard
+**Project:** Stockroom – Inventory Management System  
+**Course:** CPS 4420 – Software Engineering  
+**Institution:** Central State University  
+**Project Type:** Academic Group Project
 
-Product management (CRUD)
+---
 
-Product categories
-
-Stock-in and stock-out tracking
-
-Low-stock alerts
-
-Inventory search and filtering
-
-Inventory activity history
-
-CSV inventory export
-
-Project Structure
-
-Front/ – Frontend application
-
-Backend/ – ASP.NET Core backend and API
-
-Database/ – Database scripts and documentation
-
-Documentation/ – Project documentation and requirements
-
-Development Status
-
-Current Phase: Initial Frontend and Backend Setup
-
-The frontend interface is being prepared for integration with the ASP.NET Core backend and SQL Server database.
-
-Team
-
-Developed as a CPS 4420 Software Engineering project.
+*Developed as part of the CPS 4420 Software Engineering course.*
