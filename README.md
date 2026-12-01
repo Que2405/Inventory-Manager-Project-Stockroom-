@@ -1,30 +1,75 @@
-# Inventory-Manager-Project
-The Inventory Management System is a web-based application designed to simplify inventory tracking, product organization, and stock management. The application provides users with a centralized platform to monitor inventory levels, manage product information, and maintain accurate inventory records.
+Stockroom – Inventory Management System
 
-This project was developed as a software development final project to demonstrate web application development, database management, user interface design, and software engineering principles.
+Overview
+
+Stockroom is a web-based inventory management application designed to help businesses organize products, monitor inventory levels, and track stock movements.
+
+The application provides a centralized dashboard for managing inventory and monitoring product availability.
+
+Technology Stack
+
+Frontend
+
+HTML5
+
+CSS3
+
+JavaScript
+
+Backend
+
+C#
+
+ASP.NET Core Web API
+
+Entity Framework Core
+
+Database
+
+Microsoft SQL Server 2025 Express
+
+SQL Server Management Studio (SSMS)
+
+Development Tools
+
+Visual Studio
+
+Git and GitHub
 
 Features
 
-Dashboard: View an overview of inventory statistics and stock activity.
+Inventory dashboard
 
-Product Management: Add, edit, delete, and view product records.
+Product management (CRUD)
 
-Inventory Tracking: Monitor available stock levels and product quantities.
+Product categories
 
-Stock Management: Update inventory quantities as products are added or removed.
+Stock-in and stock-out tracking
 
-Search & Filtering: Quickly locate products within the inventory.
+Low-stock alerts
 
-Low-Stock Monitoring: Identify products that may need restocking.
+Inventory search and filtering
 
-Responsive Interface: Navigate and manage inventory through an organized interface.
+Inventory activity history
 
-Technologies Used
+CSV inventory export
 
-Frontend: [Insert frontend framework]
+Project Structure
 
-Backend: [Insert backend framework]
+Front/ – Frontend application
 
-Database: [Insert database]
+Backend/ – ASP.NET Core backend and API
 
-Tools: Git, GitHub, [Other tools]
+Database/ – Database scripts and documentation
+
+Documentation/ – Project documentation and requirements
+
+Development Status
+
+Current Phase: Initial Frontend and Backend Setup
+
+The frontend interface is being prepared for integration with the ASP.NET Core backend and SQL Server database.
+
+Team
+
+Developed as a CPS 4420 Software Engineering project.
