@@ -1,46 +1,46 @@
-# Visual Studio
-.vs/
-*.suo
-*.user
-
-# .NET build outputs
-**/bin/
-**/obj/
-
-# Test output
+# ==============================
+# Test Output
+# ==============================
 **/TestResults/
 
+# ==============================
 # Visual Studio
+# ==============================
 .vs/
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
 
-# Build output
+# ==============================
+# Build Output
+# ==============================
 [Bb]in/
 [Oo]bj/
 [Dd]ebug/
 [Rr]elease/
 
-# Local configuration and secrets
+# ==============================
+# Local Configuration and Secrets
+# ==============================
 appsettings.Development.json
 secrets.json
 .env
 .env.*
 
-# Database local files
+# ==============================
+# Database Local Files
+# ==============================
 *.mdf
 *.ldf
 
-# Node dependencies (if added later)
+# ==============================
+# Node Dependencies
+# ==============================
 node_modules/
 
-# Operating system
+# ==============================
+# Operating System
+# ==============================
 .DS_Store
 Thumbs.db
-
-# Visual Studio temporary files
-.vs/
-**/.vs/
-
