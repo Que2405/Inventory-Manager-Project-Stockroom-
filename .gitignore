@@ -1,0 +1,11 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+
+# .NET build outputs
+**/bin/
+**/obj/
+
+# Test output
+**/TestResults/
