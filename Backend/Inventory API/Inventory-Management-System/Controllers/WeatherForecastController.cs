@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace Inventory_Managemnet_System.Controllers
+namespace Inventory_Management_System.Controllers
 {
     [ApiController]
     [Route("[controller]")]

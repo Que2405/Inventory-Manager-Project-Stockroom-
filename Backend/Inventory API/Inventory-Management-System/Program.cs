@@ -1,3 +1,6 @@
+using Inventory_Management_System.Data;
+using Microsoft.EntityFrameworkCore;
+
 static string FindFrontendDirectory()
 {
     foreach (var startPath in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
@@ -25,10 +28,9 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     WebRootPath = FindFrontendDirectory()
 });
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -37,16 +39,13 @@ var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();

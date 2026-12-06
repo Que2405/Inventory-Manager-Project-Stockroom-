@@ -1,4 +1,4 @@
-namespace Inventory_Managemnet_System
+namespace Inventory_Management_System
 {
     public class WeatherForecast
     {
