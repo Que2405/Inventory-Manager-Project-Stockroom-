@@ -1,4 +1,4 @@
-﻿using Inventory_Management_System.Data;
+using Inventory_Management_System.Data;
 using Inventory_Management_System.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +19,22 @@ public class ProductsController(AppDbContext db) : ControllerBase
         p.Id = 0;
         db.Products.Add(p);
         await db.SaveChangesAsync();
+
+        if (p.Qty > 0)
+        {
+            db.StockMovements.Add(new StockMovement
+            {
+                ProductId = p.Id,
+                Sku = p.Sku,
+                Name = p.Name,
+                Type = "in",
+                Delta = p.Qty,
+                QtyAfter = p.Qty,
+                Note = "Initial stock"
+            });
+            await db.SaveChangesAsync();
+        }
+
         return Created($"/api/products/{p.Id}", p);
     }
 
@@ -28,8 +44,25 @@ public class ProductsController(AppDbContext db) : ControllerBase
         var existing = await db.Products.FindAsync(id);
         if (existing is null) return NotFound();
         if (await db.Products.AnyAsync(x => x.Sku == p.Sku && x.Id != id)) return Conflict("SKU already exists.");
+
+        var oldQty = existing.Qty;
         p.Id = id;
         db.Entry(existing).CurrentValues.SetValues(p);
+
+        if (p.Qty != oldQty)
+        {
+            db.StockMovements.Add(new StockMovement
+            {
+                ProductId = id,
+                Sku = p.Sku,
+                Name = p.Name,
+                Type = "adjust",
+                Delta = p.Qty - oldQty,
+                QtyAfter = p.Qty,
+                Note = "Edited product"
+            });
+        }
+
         await db.SaveChangesAsync();
         return NoContent();
     }
