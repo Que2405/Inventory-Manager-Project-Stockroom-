@@ -10,8 +10,9 @@ const seed=()=>({products:[
 {id:8,sku:"HDW-1008",name:"HDMI cable, 3 m",cat:"Accessories",qty:88,min:30,cost:2.9,price:12.5,loc:"A1-B3"}],
 log:[],next:9});
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(!S||!S.products)S=seed();
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+if(!S||!Array.isArray(S.log))S={log:[]};
+S.products=[];
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({log:S.log}))}catch(e){}};
 let view="dashboard",q="",fc="",fs="",sk="name",sd=1,editId=null,adjId=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -73,7 +74,7 @@ $("#addBtn").onclick=()=>{editId=null;$("#pTitle").textContent="Add product";$("
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 $("#app").addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value.toLowerCase();render()}});
 $("#app").addEventListener("change",e=>{if(e.target.id==="fc"){fc=e.target.value;render()}if(e.target.id==="fs"){fs=e.target.value;render()}});
-$("#app").addEventListener("click",e=>{
+$("#app").addEventListener("click",async e=>{
 const t=e.target,g=a=>t.closest(`[${a}]`);
 let el;
 if(el=g("data-sort")){const k=el.dataset.sort;sd=sk===k?-sd:1;sk=k;render()}
@@ -81,22 +82,30 @@ else if(el=g("data-adj")){adjId=+el.dataset.adj;const p=S.products.find(x=>x.id=
 else if(el=g("data-edit")){editId=+el.dataset.edit;const p=S.products.find(x=>x.id===editId),f=$("#pForm");$("#pTitle").textContent="Edit product";
 ["sku","cat","name","qty","min","cost","price","loc"].forEach(k=>f.elements[k].value=p[k]);$("#pDlg").showModal()}
 else if(el=g("data-del")){const p=S.products.find(x=>x.id===+el.dataset.del);
-if(confirm(`Delete “${p.name}”? Its activity history stays in the log.`)){S.products=S.products.filter(x=>x!==p);save();render();toast("Product deleted")}}
+if(confirm(`Delete “${p.name}”? Its activity history stays in the log.`)){try{await api.deleteProduct(p.id);S.products=S.products.filter(x=>x!==p);save();render();toast("Product deleted")}catch(err){toast(err.message)}}}
 else if(t.id==="csv"){const rows=[["SKU","Name","Category","Quantity","Reorder level","Unit cost","Unit price","Location"],...S.products.map(p=>[p.sku,p.name,p.cat,p.qty,p.min,p.cost,p.price,p.loc])];
 const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="inventory.csv";a.click();toast("CSV exported")}
 });
-$("#pForm").onsubmit=e=>{
-const f=e.target.elements;if(e.submitter&&e.submitter.value!=="ok")return;
-const sku=f.sku.value.trim();
-if(S.products.some(p=>p.sku.toLowerCase()===sku.toLowerCase()&&p.id!==editId)){e.preventDefault();toast("That SKU already exists. Use a different SKU.");return}
-const d={sku,name:f.name.value.trim(),cat:f.cat.value.trim(),qty:Math.max(0,parseInt(f.qty.value)||0),min:Math.max(0,parseInt(f.min.value)||0),cost:+f.cost.value||0,price:+f.price.value||0,loc:f.loc.value.trim()};
-if(editId){const p=S.products.find(x=>x.id===editId),old=p.qty;Object.assign(p,d);if(old!==p.qty)addLog(p,"adjust",p.qty-old,"Edited product");toast("Product saved")}
-else{const p={id:S.next++,...d};S.products.push(p);addLog(p,"in",p.qty,"Initial stock");toast("Product added")}
-save();render()};
-$("#aForm").onsubmit=e=>{
-if(e.submitter&&e.submitter.value!=="ok")return;
+$("#pForm").onsubmit=async e=>{
+e.preventDefault();
+const f=e.target.elements;
+const d={sku:f.sku.value.trim(),name:f.name.value.trim(),cat:f.cat.value.trim(),qty:Math.max(0,parseInt(f.qty.value)||0),min:Math.max(0,parseInt(f.min.value)||0),cost:+f.cost.value||0,price:+f.price.value||0,loc:f.loc.value.trim()};
+try{
+if(editId){const p=S.products.find(x=>x.id===editId),old=p.qty;await api.updateProduct(editId,d);Object.assign(p,d);if(old!==p.qty)addLog(p,"adjust",p.qty-old,"Edited product");toast("Product saved")}
+else{const p=await api.createProduct(d);S.products.push(p);addLog(p,"in",p.qty,"Initial stock");toast("Product added")}
+save();render();$("#pDlg").close()
+}catch(err){toast(err.message)}};
+$("#aForm").onsubmit=async e=>{
+e.preventDefault();
 const f=e.target.elements,p=S.products.find(x=>x.id===adjId),n=parseInt(f.n.value)||0,out=f.type.value==="out";
-if(out&&n>p.qty){e.preventDefault();toast(`Only ${p.qty} on hand. Enter ${p.qty} or fewer.`);return}
-p.qty+=out?-n:n;addLog(p,f.type.value,out?-n:n,f.note.value.trim());save();render();toast(out?"Stock removed":"Stock received")};
-render();
+if(out&&n>p.qty){toast(`Only ${p.qty} on hand. Enter ${p.qty} or fewer.`);return}
+try{
+const note=f.note.value.trim(),r=await api.addMovement(p.id,{type:f.type.value,units:n,note});
+p.qty=r.product.qty;addLog(p,f.type.value,out?-n:n,note);
+save();render();$("#aDlg").close();toast(out?"Stock removed":"Stock received")
+}catch(err){toast(err.message)}};
+async function load(){
+try{S.products=await api.listProducts()}catch(err){toast(err.message)}
+render()}
+render();load();
