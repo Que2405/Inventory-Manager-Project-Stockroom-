@@ -1,6 +1,7 @@
 ﻿using Inventory_Management_System.Data;
 using Inventory_Management_System.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Inventory_Management_System.Controllers;
 
@@ -11,6 +12,7 @@ public class MovementsController(AppDbContext db) : ControllerBase
 {
     [HttpPost("api/products/{id}/movements")]
     public async Task<IActionResult> Create(int id, MovementRequest req)
+
     {
         var type = req.Type.Trim().ToLowerInvariant();
         if (type != "in" && type != "out") return BadRequest("Type must be 'in' or 'out'.");
@@ -40,5 +42,15 @@ public class MovementsController(AppDbContext db) : ControllerBase
         await db.SaveChangesAsync();   // saves the new quantity and the history together
 
         return Ok(new { product, movement });
+
     }
+
+    [HttpGet("api/movements")]
+    public async Task<List<StockMovement>> GetAll() =>
+    await db.StockMovements
+        .OrderByDescending(m => m.CreatedAt)
+        .ThenByDescending(m => m.Id)
+        .Take(300)
+        .ToListAsync();
+
 }
