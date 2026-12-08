@@ -1,18 +1,4 @@
-const K="stockroom.v1";
-const seed=()=>({products:[
-{id:1,sku:"HDW-1001",name:"USB-C charging cable, 2 m",cat:"Accessories",qty:142,min:40,cost:3.2,price:9.99,loc:"A1-B2"},
-{id:2,sku:"HDW-1002",name:"Wireless mouse",cat:"Peripherals",qty:18,min:25,cost:8.5,price:24.99,loc:"A2-C1"},
-{id:3,sku:"HDW-1003",name:"Mechanical keyboard",cat:"Peripherals",qty:34,min:15,cost:32,price:79,loc:"A2-C3"},
-{id:4,sku:"HDW-1004",name:"27-inch monitor",cat:"Displays",qty:0,min:6,cost:140,price:249,loc:"B1-D1"},
-{id:5,sku:"HDW-1005",name:"Laptop stand, aluminum",cat:"Accessories",qty:57,min:20,cost:11,price:34.5,loc:"A1-B4"},
-{id:6,sku:"HDW-1006",name:"Webcam 1080p",cat:"Peripherals",qty:9,min:12,cost:19,price:54,loc:"A3-A1"},
-{id:7,sku:"HDW-1007",name:"Portable SSD 1 TB",cat:"Storage",qty:26,min:10,cost:62,price:119,loc:"C1-A2"},
-{id:8,sku:"HDW-1008",name:"HDMI cable, 3 m",cat:"Accessories",qty:88,min:30,cost:2.9,price:12.5,loc:"A1-B3"}],
-log:[],next:9});
-let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(!S||!Array.isArray(S.log))S={log:[]};
-S.products=[];
-const save=()=>{try{localStorage.setItem(K,JSON.stringify({log:S.log}))}catch(e){}};
+let S={products:[],log:[]};
 let view="dashboard",q="",fc="",fs="",sk="name",sd=1,editId=null,adjId=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -22,7 +8,6 @@ const lbl={ok:"In stock",low:"Low stock",out:"Out of stock"};
 function gauge(p){const s=st(p),cap=Math.max(p.min*3,1),on=Math.min(5,Math.ceil(p.qty/cap*5));
 return `<span class="gauge ${s}">${[1,2,3,4,5].map(i=>`<i class="${i<=on?"on":""}"></i>`).join("")}</span>`}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2200)}
-function addLog(p,type,delta,note){S.log.unshift({t:Date.now(),sku:p.sku,name:p.name,type,delta,qty:p.qty,note:note||""});S.log=S.log.slice(0,300)}
 const when=t=>new Date(t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 
 function kpis(){const P=S.products,units=P.reduce((a,p)=>a+p.qty,0),val=P.reduce((a,p)=>a+p.qty*p.cost,0),low=P.filter(p=>st(p)!=="ok").length;
@@ -82,7 +67,7 @@ else if(el=g("data-adj")){adjId=+el.dataset.adj;const p=S.products.find(x=>x.id=
 else if(el=g("data-edit")){editId=+el.dataset.edit;const p=S.products.find(x=>x.id===editId),f=$("#pForm");$("#pTitle").textContent="Edit product";
 ["sku","cat","name","qty","min","cost","price","loc"].forEach(k=>f.elements[k].value=p[k]);$("#pDlg").showModal()}
 else if(el=g("data-del")){const p=S.products.find(x=>x.id===+el.dataset.del);
-if(confirm(`Delete “${p.name}”? Its activity history stays in the log.`)){try{await api.deleteProduct(p.id);S.products=S.products.filter(x=>x!==p);save();render();toast("Product deleted")}catch(err){toast(err.message)}}}
+if(confirm(`Delete “${p.name}”? Its activity history stays in the log.`)){try{await api.deleteProduct(p.id);S.products=S.products.filter(x=>x!==p);render();toast("Product deleted")}catch(err){toast(err.message)}}}
 else if(t.id==="csv"){const rows=[["SKU","Name","Category","Quantity","Reorder level","Unit cost","Unit price","Location"],...S.products.map(p=>[p.sku,p.name,p.cat,p.qty,p.min,p.cost,p.price,p.loc])];
 const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="inventory.csv";a.click();toast("CSV exported")}
@@ -92,9 +77,9 @@ e.preventDefault();
 const f=e.target.elements;
 const d={sku:f.sku.value.trim(),name:f.name.value.trim(),cat:f.cat.value.trim(),qty:Math.max(0,parseInt(f.qty.value)||0),min:Math.max(0,parseInt(f.min.value)||0),cost:+f.cost.value||0,price:+f.price.value||0,loc:f.loc.value.trim()};
 try{
-if(editId){const p=S.products.find(x=>x.id===editId),old=p.qty;await api.updateProduct(editId,d);Object.assign(p,d);if(old!==p.qty)addLog(p,"adjust",p.qty-old,"Edited product");toast("Product saved")}
-else{const p=await api.createProduct(d);S.products.push(p);addLog(p,"in",p.qty,"Initial stock");toast("Product added")}
-save();render();$("#pDlg").close()
+if(editId){const p=S.products.find(x=>x.id===editId);await api.updateProduct(editId,d);Object.assign(p,d);toast("Product saved")}
+else{const p=await api.createProduct(d);S.products.push(p);toast("Product added")}
+await refreshLog();render();$("#pDlg").close()
 }catch(err){toast(err.message)}};
 $("#aForm").onsubmit=async e=>{
 e.preventDefault();
@@ -102,10 +87,15 @@ const f=e.target.elements,p=S.products.find(x=>x.id===adjId),n=parseInt(f.n.valu
 if(out&&n>p.qty){toast(`Only ${p.qty} on hand. Enter ${p.qty} or fewer.`);return}
 try{
 const note=f.note.value.trim(),r=await api.addMovement(p.id,{type:f.type.value,units:n,note});
-p.qty=r.product.qty;addLog(p,f.type.value,out?-n:n,note);
-save();render();$("#aDlg").close();toast(out?"Stock removed":"Stock received")
+p.qty=r.product.qty;await refreshLog();
+render();$("#aDlg").close();toast(out?"Stock removed":"Stock received")
 }catch(err){toast(err.message)}};
+async function refreshLog(){
+try{const L=await api.listMovements();
+S.log=L.map(m=>({t:new Date(/(Z|[+-]\d\d:\d\d)$/.test(m.createdAt)?m.createdAt:m.createdAt+"Z").getTime(),sku:m.sku,name:m.name,type:m.type,delta:m.delta,qty:m.qtyAfter,note:m.note||""}))}
+catch(err){toast(err.message)}}
 async function load(){
 try{S.products=await api.listProducts()}catch(err){toast(err.message)}
+await refreshLog();
 render()}
 render();load();
