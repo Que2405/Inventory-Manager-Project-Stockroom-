@@ -1,0 +1,43 @@
+## Product Management
+● Create Product: Adding a new product with valid fields (name, SKU, category, initial
+quantity, minimum stock threshold) saves to SQL Server and appears immediately in the
+UI.
+
+## ● Input Validation: Submitting empty required fields, negative quantities, or duplicate
+SKUs is blocked with clear user-facing error messages.
+
+## ● Read / View Products: Reloading the page fetches the full product list from the API
+accurately.
+
+## ● Update Product: Editing a product's details or minimum stock threshold persists in SQL
+Server after a page refresh.
+
+## ● Delete Product: Deleting a product removes it from the database and updates the
+dashboard totals (verify how historical transactions handle deleted items).
+
+## Product Categories
+● Assign Category: Products can be assigned to categories during creation and editing.
+● Category Filtering: Filtering the inventory view by category displays only matching
+items and resets properly when cleared.
+Stock-In & Stock-Out Transactions
+
+## ● Stock-In Recording: Recording incoming stock increases the product's current quantity
+by the exact amount entered and persists in SQL Server.
+## ● Stock-Out Recording: Recording outgoing stock decreases the current quantity
+accurately.
+
+## ● Overdraft Prevention: Attempting to record a Stock-Out greater than the available stock
+is blocked with an appropriate validation warning (no negative stock allowed).
+
+## ● Zero/Negative Input: Entering 0 or negative numbers in Stock-In/Stock-Out forms is
+rejected.
+
+## Low-Stock Alerts & Dashboard Metrics
+● Threshold Trigger: When a product's quantity drops below its minimum stock level after
+a Stock-Out, it flags as Low Stock on the dashboard.
+
+## ● Alert Resolution: Recording a Stock-In that brings the item back above the minimum
+threshold clears the Low-Stock alert automatically.
+
+## ● Dashboard Statistics: Total product count, total unit stock, and low-stock item counts
+match the actual database records
